@@ -2801,6 +2801,24 @@ describe('supports http with nodejs', function () {
     assert.strictEqual(data, '/?foo');
   });
 
+  describe('option validation', function () {
+    it('should reject invalid address with AxiosError', async function () {
+      const url = 'http://localhost:1/';
+      const lookup = (hostname, opt, cb) => {
+        cb(null, 12345, 4);
+      };
+
+      await assert.rejects(axios.get(url, { lookup }), (error) => {
+        assert.ok(error instanceof AxiosError);
+        assert.strictEqual(error.code, AxiosError.ERR_BAD_OPTION_VALUE);
+        assert.strictEqual(error.message, 'address must be a string');
+        assert.strictEqual(error.config.url, url);
+        assert.strictEqual(error.config.lookup, lookup);
+        return true;
+      });
+    });
+  });
+
   describe('DNS', function() {
     it('should support a custom DNS lookup function', async function () {
       server = await startHTTPServer(SERVER_HANDLER_STREAM_ECHO);
